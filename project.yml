@@ -1,0 +1,46 @@
+name: PushUpFight
+options:
+  bundleIdPrefix: com.osirmaotreina
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 10.29.0
+targets:
+  PushUpFight:
+    type: application
+    platform: iOS
+    sources:
+      - path: PushUpFightiOS
+        excludes:
+          - "Info.plist"
+    dependencies:
+      - package: Firebase
+        product: FirebaseFirestore
+      - package: Firebase
+        product: FirebaseCore
+    info:
+      path: PushUpFightiOS/Info.plist
+      properties:
+        CFBundleDisplayName: "OS irmão treinam"
+        CFBundleShortVersionString: "1.1"
+        CFBundleVersion: "1"
+        NSCameraUsageDescription: "Preciso da câmera para contar suas flexões e agachamentos."
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UIAppFonts:
+          - BowlbyOne-Regular.ttf
+          - BebasNeue-Regular.ttf
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.osirmaotreina.pushupfight
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Para instalar no seu iPhone: escolha seu Team em Signing & Capabilities no Xcode
+        CODE_SIGN_STYLE: Automatic

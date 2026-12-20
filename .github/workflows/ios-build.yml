@@ -1,0 +1,45 @@
+name: Build iOS
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Colocar o GoogleService-Info.plist (segredo do GitHub)
+        env:
+          PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+        run: |
+          if [ -n "$PLIST" ]; then
+            echo "$PLIST" > PushUpFightiOS/GoogleService-Info.plist
+          fi
+          ls PushUpFightiOS
+
+      - name: Instalar XcodeGen e gerar o projeto
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Compilar (confere se o código está certo)
+        run: |
+          xcodebuild build -project PushUpFight.xcodeproj -scheme PushUpFight \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO | tail -n 40
+
+      - name: Gerar .ipa sem assinatura (para instalar com AltStore/Sideloadly)
+        run: |
+          xcodebuild archive -project PushUpFight.xcodeproj -scheme PushUpFight \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath build/PushUpFight.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -n 20
+          mkdir -p build/ipa/Payload
+          cp -R build/PushUpFight.xcarchive/Products/Applications/PushUpFight.app build/ipa/Payload/
+          (cd build/ipa && zip -qr ../PushUpFight-unsigned.ipa Payload)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PushUpFight-unsigned-ipa
+          path: build/PushUpFight-unsigned.ipa

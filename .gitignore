@@ -1,0 +1,6 @@
+.DS_Store
+build/
+PushUpFight.xcodeproj/
+xcuserdata/
+*.xcarchive
+# NÃO suba o GoogleService-Info.plist se o repositório for público
